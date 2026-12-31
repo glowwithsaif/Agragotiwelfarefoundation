@@ -201,7 +201,7 @@ addEventListener('submit',async e=>{
     whatsappURL='https://wa.me/+8801521788346?text='
       +encodeURIComponent(message);
 
-    whatsappTab=window.open('about:blank','_blank');
+    whatsappTab=window.open(whatsappURL,'_blank');
   }
 
   if(CONFIG.saveUrl){
@@ -215,19 +215,9 @@ addEventListener('submit',async e=>{
       if(!result.ok)throw new Error('Save failed');
 
     }catch(error){
-      if(whatsappTab)whatsappTab.close();
-      b.disabled=false;
-      return toast('Not saved. Please try again.');
-    }
-  }
-
-  if(whatsappURL){
-    if(whatsappTab){
-      whatsappTab.location.href=whatsappURL;
-    }else{
-      location.href=whatsappURL;
-      return;
-    }
+  b.disabled=false;
+  return toast('WhatsApp opened, but request saving failed. Please try again.');
+}
   }
 
   toast(CONFIG.saveUrl?'Submitted':'Demo mode: nothing was saved');
