@@ -198,7 +198,7 @@ addEventListener('submit',async e=>{
       'Please review this blood request.'
     ].filter(Boolean).join('\n');
 
-    whatsappURL='https://wa.me/8801856355363?text='
+    whatsappURL='https://wa.me/+8801521788346?text='
       +encodeURIComponent(message);
 
     whatsappTab=window.open('about:blank','_blank');
