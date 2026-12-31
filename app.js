@@ -131,6 +131,88 @@ addEventListener('input',e=>{if(e.target.name=='district')$('[name=upazila]').in
 addEventListener('click',async e=>{
   const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
   if(d.donor)picked=d.donor;
+  const b=f.querySelector('button:not([type])');
+  b.disabled=true;
+
+  let whatsappTab=null;
+  let whatsappURL='';
+
+  if(data.type==='blood-request'){
+    const dateText=data.date
+      ? data.date.split('-').reverse().join('/')
+      : 'Not provided';
+
+    let timeText='Not provided';
+
+    if(data.time){
+      const [hourText,minuteText]=data.time.split(':');
+      const hour=Number(hourText);
+      timeText=`${String(hour%12||12).padStart(2,'0')}:${minuteText} ${hour<12?'AM':'PM'}`;
+    }
+
+    const message=[
+      '🩸 NEW BLOOD REQUEST',
+      '',
+      `Patient Name: ${data.patient}`,
+      `Blood Group: ${data.group}`,
+      `Units Needed: ${data.units}`,
+      `Patient Problem: ${data.problem}`,
+      `Hospital Name: ${data.hospital}`,
+      `Contact Mobile: ${data.mobile}`,
+      `Donation Date: ${dateText}`,
+      `Donation Time: ${timeText}`,
+      data.donor ? `Requested Donor: ${data.donor}` : '',
+      '',
+      `Reference: ${data.ref}`,
+      '',
+      'Please review this blood request.'
+    ].filter(Boolean).join('\n');
+
+    whatsappURL='https://wa.me/8801856355363?text='
+      +encodeURIComponent(message);
+
+    whatsappTab=window.open('about:blank','_blank');
+  }
+
+  if(CONFIG.saveUrl){
+    try{
+      const response=await fetch(CONFIG.saveUrl,{
+        method:'POST',
+        body:JSON.stringify(data)
+      });
+
+      const result=await response.json();
+      if(!result.ok)throw new Error('Save failed');
+
+    }catch(error){
+      if(whatsappTab)whatsappTab.close();
+      b.disabled=false;
+      return toast('Not saved. Please try again.');
+    }
+  }
+
+  if(whatsappURL){
+    if(whatsappTab){
+      whatsappTab.location.href=whatsappURL;
+    }else{
+      location.href=whatsappURL;
+      return;
+    }
+  }
+
+  toast(CONFIG.saveUrl?'Submitted':'Demo mode: nothing was saved');
+
+  if(f.dataset.next=='pending')last=data;
+  if(data.type=='blood-request')req=data;
+
+  if(f.dataset.next){
+    location.hash=f.dataset.next;
+  }else{
+    f.reset();
+    location.hash='home';
+  }
+});
+
   if('back'in d){skip=true;const to=trail.pop()||'home';if(location.hash.slice(1)==to)skip=false;else location.hash=to}
   if(d.find){find.group=d.find;$$('[data-find]').forEach(b=>b.classList.toggle('on',b==t))}
   if(t.id=='go'){find.district=$('[name=district]').value;find.upazila=$('[name=upazila]').value;shown.free=shown.off=1;searched=true;showDonors()}
