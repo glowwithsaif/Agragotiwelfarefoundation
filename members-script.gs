@@ -1,27 +1,37 @@
-// New member requests -> Google Sheet. Setup steps are in MEMBER-SHEET-SETUP.txt
+// New member requests and donations -> Google Sheet. Setup steps are in MEMBER-SHEET-SETUP.txt
 const TAB = 'Members';
 const COLS = ['Submitted', 'Reference', 'Status', 'Name', 'Mobile', 'District', 'Upazila',
   'Date of Birth', 'Occupation', 'Religion', 'Blood Group', 'Last Donation',
   'Amount', 'Method', 'Sent From', 'Transaction ID', 'Paid To'];
 
+const DTAB = 'Donations';
+const DCOLS = ['Submitted', 'Reference', 'Status', 'Name', 'WhatsApp', 'Amount', 'Method',
+  'Sent From', 'Transaction ID', 'Account Holder', 'Last 4', 'Paid To', 'Send on WhatsApp'];
+
 const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 // keep text as text: protects leading zeros and blocks formulas typed into the form
 const text = v => (v === undefined || v === null || v === '') ? '' : "'" + String(v).slice(0, 200);
 
-// Run this once from the editor. It creates the tab, headings and Status dropdown.
+// Run this once from the editor. It creates both tabs, headings and Status dropdowns.
 function setup() {
+  setupTab(DTAB, DCOLS, ['pending', 'matched', 'unmatched']);
+  return setupTab(TAB, COLS, ['awaiting payment', 'pending', 'verified', 'rejected']);
+}
+
+function setupTab(name, cols, states) {
   const book = SpreadsheetApp.getActiveSpreadsheet();
-  const s = book.getSheetByName(TAB) || book.insertSheet(TAB);
-  s.getRange(1, 1, 1, COLS.length).setValues([COLS])
+  const s = book.getSheetByName(name) || book.insertSheet(name);
+  s.getRange(1, 1, 1, cols.length).setValues([cols])
     .setFontWeight('bold').setBackground('#00664E').setFontColor('#FFFFFF');
   s.setFrozenRows(1);
   s.getRange('C2:C').setDataValidation(SpreadsheetApp.newDataValidation()
-    .requireValueInList(['awaiting payment', 'pending', 'verified', 'rejected'], true).build());
+    .requireValueInList(states, true).build());
   return s;
 }
 
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
+  if (d.type === 'donation') return saveDonation(d);
   if (d.type !== 'member' && d.type !== 'membership-payment') return out({ ok: false });
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -59,9 +69,51 @@ function doPost(e) {
   }
 }
 
+function saveDonation(d) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const book = SpreadsheetApp.getActiveSpreadsheet();
+    if (!book.getSheetByName(DTAB)) setup();
+    const s = book.getSheetByName(DTAB);
+    s.getRange(s.getDataRange().getValues().length + 1, 1, 1, DCOLS.length).setValues([[
+      new Date(), text(d.ref), 'pending', text(d.name), text(d.mobile), text(d.amount), text(d.method),
+      text(d.from), text(d.txn), text(d.holder), text(d.digits), text(d.to), '']]);
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'New donation to match',
+      'Amount: ' + d.amount + '\nMethod: ' + d.method + '\nReference: ' + d.ref);
+    return out({ ok: true });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// When you pick matched / unmatched, a ready-to-send WhatsApp link appears in the last column
+function onEdit(e) {
+  const s = e.range.getSheet();
+  if (s.getName() !== DTAB || e.range.getColumn() > 3 || e.range.getLastColumn() < 3) return;
+  for (let r = Math.max(2, e.range.getRow()); r <= e.range.getLastRow(); r++) {
+    const v = s.getRange(r, 1, 1, DCOLS.length).getValues()[0];
+    const [date, ref, status, name, mobile, amount, method] = v;
+    const cell = s.getRange(r, DCOLS.length);
+    const number = String(mobile).replace(/\D/g, '').slice(-11);
+    let message = '';
+    if (status === 'matched') message = '✅ DONATION RECEIPT\nAgragoti Welfare Foundation\n\nReceipt: ' + ref +
+      '\nDonor: ' + (name || 'Well-wisher') + '\nAmount: ' + amount + ' BDT\nMethod: ' + method +
+      '\nDate: ' + Utilities.formatDate(new Date(date), 'Asia/Dhaka', 'dd/MM/yyyy') + '\n\nThank you for giving.';
+    if (status === 'unmatched') message = 'Agragoti Welfare Foundation\n\nWe could not match your donation (reference ' +
+      ref + ', ' + amount + ' BDT). Please reply with your transaction details or a screenshot.';
+    if (!message || number.length !== 11) { cell.setValue(''); continue; }
+    cell.setFormula('=HYPERLINK("https://wa.me/88' + number + '?text=' + encodeURIComponent(message) + '","' +
+      (status === 'matched' ? 'Send receipt' : 'Send message') + '")');
+  }
+}
+
 // The website asks only for the status of one reference
 function doGet(e) {
-  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TAB);
-  const row = s && e.parameter.ref && s.getDataRange().getValues().find(r => r[1] === e.parameter.ref);
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  const row = e.parameter.ref && [TAB, DTAB]
+    .map(n => book.getSheetByName(n))
+    .filter(Boolean)
+    .reduce((found, s) => found || s.getDataRange().getValues().find(r => r[1] === e.parameter.ref), null);
   return out({ status: row ? row[2] : 'unknown' });
 }

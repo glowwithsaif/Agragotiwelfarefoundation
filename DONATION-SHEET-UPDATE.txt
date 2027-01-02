@@ -1,0 +1,13 @@
+TURN ON DONATION MATCHING (do this BEFORE uploading the new website)
+
+1. Open your "Agragoti Members" sheet > Extensions > Apps Script.
+2. Delete the old code, paste everything from the new members-script.gs, Save.
+3. Choose "setup" and click Run. A "Donations" tab appears.
+4. Deploy > Manage deployments > pencil icon > Version: New version > Deploy.
+   (Do not create a new deployment: this keeps the same link.)
+5. Upload the new website.
+
+EACH DONATION
+1. Check your bKash / Nagad / Rocket / bank records.
+2. In the Donations tab set Status to "matched" or "unmatched".
+3. Click the cell in "Send on WhatsApp", open the link and press Send.
