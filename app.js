@@ -61,7 +61,7 @@ pending:()=>{
   if(last.verified)return isMember()?views.welcome():views.receipt();
   const bad=!!last.unmatched,member=isMember(),fix=member?'pay':'donate';
   const art=bad?`<div class="pay-art" role="img" aria-label="Alert"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 16.5c2-2.4 6-2.4 8 0M9 9.5v.5M15 9.5v.5"/></svg></div>`:`<div class="pay-art"><i></i><b>৳</b></div>`;
-  const hero=`<section class="pay-hero ${bad?'bad-state':''}">${art}<span class="chip">${bad?'Not matched':'Verification in progress'}</span><h1>${bad?'We couldn’t match this transfer':'We’re checking your '+(member?'payment':'donation')}</h1><p>${bad?'Please check the details below, or contact us with your reference.':'Your details are with us. We’ll match your transfer and prepare your receipt. This usually takes up to two hours.'}</p><strong>${last.amount?'৳'+esc(last.amount):''}</strong><small>Ref: ${esc(last.ref)}</small></section>`;
+  const hero=`<section class="pay-hero ${bad?'bad-state':''}">${art}<span class="chip">${bad?(member?'Rejected':'Not matched'):'Verification in progress'}</span><h1>${bad?(member?'Your payment was rejected':'We couldn’t match this transfer'):'We’re checking your '+(member?'payment':'donation')}</h1><p>${bad?'Please check the details below, or contact us with your reference.':'Your details are with us. We’ll match your transfer and prepare your receipt. This usually takes up to two hours.'}</p><strong>${last.amount?'৳'+esc(last.amount):''}</strong><small>Ref: ${esc(last.ref)}</small></section>`;
   const steps=bad?'':`<div class="card steps"><h4>Where things stand</h4><ol><li class="ok"><b>Details received</b><small>${when(last.at)}</small></li><li class="now"><b>Matching your transfer</b><small>We compare it with our ${esc(last.method.split(' ·')[0])} records.</small></li><li><b>Receipt ready</b><small>You’ll find it on this page.</small></li></ol></div>`;
   return page('','',`${hero}${steps}<div class="card"><h4>What you submitted</h4>${rows()}</div><div class="pay-actions"><a class="btn ${bad?'red':'navy'} full" href="#${fix}">${bad?'Submit Again':'Fix a Detail'}</a><div class="row"><a class="btn" href="https://wa.me/8801856355363" target="_blank" rel="noopener">Contact Us</a><a class="btn" href="#home">Back to Home</a></div></div>`);
 },
@@ -115,7 +115,12 @@ function payBlock(donation){
   if(!kinds.includes(kind))kind=kinds[0];
   const num=PAY[method][kind];
   const radio=(v,t,on)=>`<label class="pick"><input type="radio" name="has" value="${v}" ${on?'checked':''}>${t}</label>`;
-  return `${tabs}<div class="tabs kinds" style="--c:${PAY[method].c}">${kinds.map(k=>`<button type="button" class="${k==kind?'on':''}" data-kind="${k}">${k}</button>`).join('')}</div><div class="num"><div><small>${kind} to</small><b>Agragoti Welfare Foundation</b></div><strong>${num}</strong><button type="button" data-copy="${num}">Copy Number ${icon('M9 9h11v12H9zM5 15H4V3h11v2')}</button></div><form data-type="${donation?'donation':'membership-payment'}" data-next="pending" novalidate><h1 class="center">After ${kind}, Confirm Us</h1><small class="center">So we can match your transfer and prepare your receipt.</small>${radio('yes','I have a transaction ID',true)}<div class="indent"><fieldset id="has-yes">${field('txn','Transaction ID')}</fieldset><p class="hint">Enter the <b>transaction ID</b> or choose the alternative details option such as sender <b>mobile number and amount.</b></p></div>${radio('no','I do not have a transaction ID')}<div class="indent"><fieldset id="has-no" disabled>${field('from','Number you sent from','tel')}${donation?field('amount','Amount you sent (৳)','number',false,'min="1"'):''}</fieldset></div>${donation?field('name','Your name (optional)','text',true)+field('mobile','Your WhatsApp number (optional, for the receipt)','tel',true):''}${submit('Submit for verification')}<small class="center note">We check every ${donation?'donation':'payment'} before preparing a receipt.</small></form>`;
+  return `${tabs}<div class="tabs kinds" style="--c:${PAY[method].c}">${kinds.map(k=>`<button type="button" class="${k==kind?'on':''}" data-kind="${k}">${k}</button>`).join('')}</div><div class="num"><div><small>${kind} to</small><b>Agragoti Welfare Foundation</b></div><strong>${num}</strong><button type="button" data-copy="${num}">Copy Number ${icon('M9 9h11v12H9zM5 15H4V3h11v2')}</button></div><form data-type="${donation?'donation':'membership-payment'}" data-next="pending" novalidate><h1 class="center">After ${kind}, Confirm Us</h1><small class="center">So we can match your transfer and prepare your receipt.</small>${radio('yes','I have a transaction ID',true)}<div class="indent"><fieldset id="has-yes">${field('txn','Transaction ID')}</fieldset><p class="hint">Enter the <b>transaction ID</b> or choose the alternative details option such as sender <b>mobile number and amount.</b></p></div>${radio('no','I do not have a transaction ID')}<div class="indent"><fieldset id="has-no" disabled>${field('from','Number you sent from','tel')}${field('amount','Amount you sent (৳)','number',false,donation?'min="1"':'id="sent" value="500"')}</fieldset></div>${donation?field('name','Your name (optional)','text',true)+field('mobile','Your WhatsApp number (optional, for the receipt)','tel',true):''}${submit('Submit for verification')}<small class="center note">We check every ${donation?'donation':'payment'} before preparing a receipt.</small></form>`;
+}
+// monthly contribution box and "Amount you sent" always show the same figure
+function setAmt(v){
+  for(const id of ['#amount','#sent']){const e=$(id);if(e&&e.value!==String(v))e.value=v}
+  $$('[data-amt]').forEach(b=>b.classList.toggle('green',b.dataset.amt==v));
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.className='show';setTimeout(()=>e.className='',3500)}
 // donor list comes from the "blood list" tab, through the members Apps Script
@@ -150,7 +155,7 @@ function daysLeft(last){
 const donorId=v=>/^awf/i.test(v)?v:'AWF-D'+String(v).padStart(2,'0');
 // unavailable if the sheet says so, or the waiting period has not passed
 const isOff=d=>/unavail/i.test(d.status||'')||daysLeft(d.last)>0;
-const donorCard=d=>{const left=daysLeft(d.last),off=isOff(d);return `<article class="donor ${off?'off':''}">${d.id?`<span class="donor-id">${esc(donorId(d.id))}</span>`:''}<div class="donor-head"><span class="donor-group">${esc(d.group)}</span><div><h4>${esc(d.english||d.name)}</h4>${d.times?`<small>Donate: ${esc(d.times)} Times</small>`:''}</div></div><p class="donor-area">${icon(I.pin)}${esc(d.area||HOME)}</p>${off?`<button class="btn full" disabled>Unavailable Now</button>${left?`<p class="days"><b>${left} Days</b> left to be Available.</p>`:''}`:`<a class="btn navy full" href="#request" data-donor="${esc(d.name+(d.id?' ('+donorId(d.id)+')':''))}">Request This Donor</a>`}</article>`};
+const donorCard=d=>{const left=daysLeft(d.last),off=isOff(d);return `<article class="donor ${off?'off':''}">${d.id?`<span class="donor-id">${esc(donorId(d.id))}</span>`:''}<div class="donor-head"><span class="donor-group">${esc(d.group)}</span><div><h4>${esc(d.english||d.name)}</h4>${d.times?`<small>Donate: ${esc(d.times)} Times</small>`:''}</div></div><p class="donor-area">${icon(I.pin)}${esc(d.area||HOME)}</p>${off?`<button class="btn full" disabled>Unavailable Now</button>${left?`<p class="days"><b>${left} Days</b> left to be Available.</p>`:''}`:`<a class="btn red full" href="#request" data-donor="${esc(d.name+(d.id?' ('+donorId(d.id)+')':''))}">Request This Donor</a>`}</article>`};
 let req=null;
 const sosBox=()=>`<div class="sos"><h4>Emergency? Talk to us now</h4><p>Donors aren't called directly,<br>to keep them safe from fraud. We connect you.</p><a class="btn navy full" href="tel:+88${CONFIG.helpline.replace(/-/g,'')}">${icon(I.phone)}${CONFIG.helpline}</a><a class="btn green full" target="_blank" rel="noopener" href="https://wa.me/88${CONFIG.helpline.replace(/-/g,'')}"><img src="img/whatsapp.svg" alt="">WhatsApp</a></div>`;
 function showDonors(){
@@ -183,7 +188,7 @@ function render(){
 }
 $('#menu').innerHTML=[...NAV,['request','Request for Blood'],['donor','Become a Donor']].map(([h,t])=>`<a href="#${h}">${t}</a>`).join('');
 $('#burger').onclick=e=>{const m=$('#menu');m.hidden=!m.hidden;e.currentTarget.setAttribute('aria-expanded',!m.hidden)};
-addEventListener('input',e=>{if(e.target.name=='district')$('[name=upazila]').innerHTML='<option value="">Select</option>'+(GEO[e.target.value]||[]).map(x=>`<option>${esc(x)}</option>`).join('');if(e.target.name=='has'){$('#has-yes').disabled=e.target.value!='yes';$('#has-no').disabled=e.target.value!='no'}if(e.target.name=='wide'){find.wide=e.target.value;shown.free=shown.off=1;showDonors()}if(e.target.name=='bank')pickBank(+e.target.value);if(e.target.id=='also')$('#extra').hidden=!e.target.checked;e.target.classList.remove('bad')});
+addEventListener('input',e=>{if(e.target.id=='amount'||e.target.id=='sent')setAmt(e.target.value);if(e.target.name=='district')$('[name=upazila]').innerHTML='<option value="">Select</option>'+(GEO[e.target.value]||[]).map(x=>`<option>${esc(x)}</option>`).join('');if(e.target.name=='has'){$('#has-yes').disabled=e.target.value!='yes';$('#has-no').disabled=e.target.value!='no'}if(e.target.name=='wide'){find.wide=e.target.value;shown.free=shown.off=1;showDonors()}if(e.target.name=='bank')pickBank(+e.target.value);if(e.target.id=='also')$('#extra').hidden=!e.target.checked;e.target.classList.remove('bad')});
 function pickBank(i){
   bank=i;$('#chosen').textContent=BANKS[i][0];
   $$('.bank').forEach((c,n)=>{c.classList.toggle('on',n==i);$('input',c).checked=n==i});
@@ -206,11 +211,11 @@ addEventListener('click',async e=>{
     method=d.method||method;kind=d.kind||kind;
     const y=scrollY,amount=$('#amount')?.value,app=$('#app');
     app.dataset.still=1;app.classList.remove('enter');render();
-    if(amount){$('#amount').value=amount;$$('[data-amt]').forEach(b=>b.classList.toggle('green',b.dataset.amt==amount))}
+    if(amount)setAmt(amount);
     scrollTo({top:y,behavior:'instant'});
   }
   if(d.group){$$('[data-group]').forEach(b=>b.classList.toggle('on',b==t));$('[name=group]').value=d.group}
-  if(d.amt){$('#amount').value=d.amt;$$('[data-amt]').forEach(b=>b.classList.toggle('green',b==t))}
+  if(d.amt)setAmt(d.amt);
   if(d.cat){slides=PROJECTS.filter(p=>d.cat=='All Projects'||p[0]==d.cat);at=0;$$('[data-cat]').forEach(b=>b.classList.toggle('green',b==t));t.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});showSlide()}
   if(t.id=='prev'||t.id=='next')move(t.id=='next'?1:-1);
 });
@@ -309,7 +314,7 @@ try{const saved=JSON.parse(localStorage.getItem('donation'));if(saved?.at)last=s
 async function checkStatus(){
   if(location.hash!='#pending'||!last||last.verified||!urlFor(last.type))return;
   try{const r=await(await fetch(`${urlFor(last.type)}?ref=${last.ref}`)).json();if(r.status=='verified'||r.status=='matched'){last.verified=true;last.unmatched=false;keep();location.hash=isMember()?'welcome':'receipt'}
-    else if(!isMember()&&!!last.unmatched!=(r.status=='unmatched')){last.unmatched=r.status=='unmatched';keep();render()}}catch{}
+    else{const bad=r.status=='rejected'||r.status=='unmatched';if(!!last.unmatched!=bad){last.unmatched=bad;keep();render()}}}catch{}
 }
 setInterval(checkStatus,30000);setTimeout(checkStatus,500);addEventListener('hashchange',checkStatus);
 addEventListener('hashchange' ,()=>{if(!skip)trail.push(route);skip=false;route=location.hash.slice(1)||'home';render()});render();
