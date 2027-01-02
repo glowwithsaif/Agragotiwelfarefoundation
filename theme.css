@@ -1,0 +1,99 @@
+/* ===== Theme: one palette and one type scale. Loaded last. ===== */
+:root{
+  /* brand */
+  --g:#00664E;--g-dark:#004D3B;--r:#B42338;--r-dark:#8F1C2D;--n:#082533;--accent:#3DDC68;
+  /* tints and neutrals */
+  --mint:#E8F5F1;--cream:#FFF4DA;--rose:#FCEEF0;--amber:#F2B632;--line:#D8E2DF;--soft:#F5F8F7;--muted:#52666F;
+  /* type scale */
+  --xs:12px;--sm:13px;--base:15px;--md:18px;--lg:22px;--xl:28px;
+  --font:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+
+/* ---- Typography: Inter everywhere; Caveat only for the four accent words ---- */
+body,button,input,select,.btn{font-family:var(--font)}
+body{font-size:var(--base);line-height:1.6}
+h1,h2,h3,h4,h5,.stats b,.stories b,.receipt strong,.m-hero strong,.num strong{font-family:var(--font);font-weight:700;letter-spacing:-.015em}
+h1,.done-title,.status+.center h1,form h1{font-size:var(--lg);line-height:1.3}
+h2{font-size:var(--xl);line-height:1.25}
+h3{font-size:var(--lg);line-height:1.3}
+h4,.f-brand b{font-size:var(--base);line-height:1.4}
+h5,.f-cols h5{font-size:var(--xs);font-weight:700;letter-spacing:.08em}
+small,.page>small,footer>small,.donor small,.stories h4+p,.stories p,.sos p,.m-steps p,.card p span{font-size:var(--sm);line-height:1.5}
+label,.choose,.chosen,.count,.lead,.notice,.warn,.links,.days,.donor-area,.hint,footer p,.f-cols a,.form>.sub,.card p b,.m-steps b,.steps li b,.finder b{font-size:var(--sm)}
+.btn,.tabs button,.num button,.line button,.switch a,.chips .btn{font-size:var(--base);font-weight:600}
+.tabs.kinds button{font-size:var(--sm)}
+input,select,.lines p,.pick,label.bank-name,[data-back]{font-size:16px}
+.stats div,#count,#bottom a,.donor-id,.stories h4+p{font-size:var(--xs)}
+.stats b,.stories b{font-size:32px;line-height:1.2}
+.receipt strong,.m-hero strong{font-size:40px}
+.num strong{font-size:var(--xl)}
+.donor-group,.finder .groups .btn{font-size:20px}
+.lines em{font-size:26px}
+.stories h4{font-size:var(--base)}
+@media(min-width:768px){h2{font-size:34px}h3{font-size:26px}.lines p{font-size:var(--md)}.lines em{font-size:34px}}
+
+/* ---- Palette: every colour comes from the tokens above ---- */
+small{opacity:1;color:var(--muted)}
+.stories article small,.stories p,footer small,#count,.btn small{color:inherit}
+.red{background:linear-gradient(135deg,var(--r),var(--r-dark))}
+.green,.wa{background:linear-gradient(135deg,var(--g),var(--g-dark))}
+.navy,.fb{background:var(--n)}
+.finder .groups .btn{border-color:#F0D3D7;background:var(--rose)}
+.finder .groups .btn.on{background:linear-gradient(145deg,var(--r),var(--r-dark))}
+.stats div{background:var(--g)}.stats div:nth-child(2){background:var(--n)}
+.stories article:nth-child(1){background:var(--mint)}
+.donor{background:#fff;border-color:var(--line);box-shadow:0 4px 16px #0825330F}
+.donor.off{background:var(--soft)}.off .donor-group{background:#8A9AA1}
+.donor .btn:disabled{background:var(--line);color:var(--muted)}
+.donor-id{border-color:var(--line);color:var(--muted)}
+.sos,.tabs button,.tabs button:first-child,.num,.panel input,.panel select,input,select,.indent input,.amount .groups .btn{border-color:var(--line)}
+input:focus,select:focus{border-color:var(--g)}
+input.bad,select.bad,.panel input.bad,.panel select.bad{border-color:var(--r);background-color:var(--rose)}
+.card{background:var(--soft)}
+.summary h4{border-bottom-color:var(--line)}
+.notice i{background:var(--g)}
+#bottom{color:var(--n)}#bottom a.on{color:#fff}
+.done,.status.ok{background:var(--mint)}.status.wait{background:var(--cream)}.status.wait i{border-color:var(--amber);border-right-color:transparent}
+.done svg path[fill="#04533F"]{fill:var(--g)}.done svg circle{fill:var(--g)}
+.steps li::before{background:var(--muted)}.steps li.now::before{background:var(--amber)}.steps li.now::after{background:var(--amber)!important}
+.pill .dot,.slider .dots button.on,.slider .bar{background:var(--accent)}
+.f-cols h5{color:var(--accent)}
+
+/* ---- Back button ---- */
+[data-back]{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 18px 4px 4px;border:1px solid var(--line);border-radius:40px;background:#fff;color:var(--n);font-weight:600;font-size:var(--base);box-shadow:0 2px 8px #0825330D;transition:border-color .2s,box-shadow .2s}
+[data-back] span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--mint);color:var(--g);transition:background .2s,color .2s}
+[data-back] svg{width:18px;height:18px;stroke-width:2.2}
+[data-back]:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+@media(hover:hover){[data-back]:hover{border-color:var(--g);box-shadow:0 6px 16px #08253318}[data-back]:hover span{background:var(--g);color:#fff}}
+
+/* ---- Payment method switch: instant, no movement ---- */
+.tabs,.tabs button,.num,.num button,.bank{transition:none!important;animation:none!important}
+.tabs button:active,.num button:active{transform:none}
+.stats div{font-size:11px;text-align:center;white-space:nowrap}
+.panel,.panel .btn,.panel input{transition:none!important}
+
+/* ---- Navigation hover: Home and Join green, Blood and Donate red ---- */
+:is(#top,#bottom) a:is(.home,.join):not(.on):is(:active,:focus-visible),
+:is(#top,#bottom) a:is(.home,.join):not(.on):is(:active,:focus-visible) svg{color:var(--g)}
+:is(#top,#bottom) a:is(.blood,.donate):not(.on):is(:active,:focus-visible),
+:is(#top,#bottom) a:is(.blood,.donate):not(.on):is(:active,:focus-visible) svg{color:var(--r)}
+@media(hover:hover){
+:is(#top,#bottom) a:is(.home,.join):not(.on):hover,:is(#top,#bottom) a:is(.home,.join):not(.on):hover svg{color:var(--g);background-color:var(--mint)}
+:is(#top,#bottom) a:is(.blood,.donate):not(.on):hover,:is(#top,#bottom) a:is(.blood,.donate):not(.on):hover svg{color:var(--r);background-color:var(--rose)}
+#bottom a:not(.on):hover svg{background-color:transparent}
+}
+
+/* ---- New member congratulations page ---- */
+.welcome{position:relative;overflow:hidden}
+.welcome .lead{margin-top:8px;color:var(--muted)}
+.member-card{margin-top:24px;padding:20px;border-radius:22px;color:#fff;background:linear-gradient(145deg,var(--g),var(--n));box-shadow:0 16px 34px #00664E40;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.mc-top{display:flex;align-items:center;gap:10px;font-weight:700;font-size:var(--sm);line-height:1.3;margin-bottom:24px}.mc-top img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:12px;padding:3px}
+.mc-top em{margin-left:auto;font-style:normal;font-size:var(--xs);color:var(--accent);background:#ffffff1a;border-radius:20px;padding:4px 10px}
+.member-card small{color:#fff;opacity:.7}.member-card>strong{display:block;font-size:var(--lg);line-height:1.3;overflow-wrap:anywhere}
+.member-card dl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:20px;padding-top:14px;border-top:1px solid #ffffff2e}.member-card dt{font-size:var(--xs);opacity:.7}.member-card dd{font-size:var(--sm);font-weight:700}
+.welcome .card{margin-top:16px}.next{margin:8px 0 0 18px;font-size:var(--sm)}.next li{padding:4px 0}
+.welcome>.stack{margin-top:24px}
+.confetti{position:absolute;inset:0;pointer-events:none}.confetti i{position:absolute;top:-16px;left:var(--x);width:7px;height:12px;border-radius:2px;background:var(--accent);opacity:0;animation:confetti 2.6s var(--t) ease-in forwards}
+.confetti i:nth-child(3n){background:var(--r)}.confetti i:nth-child(3n+1){background:var(--amber)}
+@keyframes confetti{10%{opacity:1}to{top:70%;opacity:0;rotate:540deg}}
+@media print{.confetti{display:none}.welcome .card{display:none}}

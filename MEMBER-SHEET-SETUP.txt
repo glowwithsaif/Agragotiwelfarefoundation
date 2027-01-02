@@ -1,0 +1,21 @@
+MEMBER SHEET SETUP (about 5 minutes, use a computer)
+
+1. Sign in to the foundation's Google account and open  https://sheets.new
+   Name the sheet "Agragoti Members". Keep it private (do not share by link).
+2. In the sheet: Extensions > Apps Script.
+3. Delete what is there, paste everything from members-script.gs, click Save.
+4. Choose "setup" in the function list at the top and click Run.
+   Allow the permissions. A "Members" tab with headings appears in the sheet.
+   (Google may warn that the app is unverified. It is your own script:
+   Advanced > Go to project.)
+5. Deploy > New deployment > gear icon > Web app.
+     Execute as: Me
+     Who has access: Anyone
+   Click Deploy and copy the Web app URL (it ends in /exec).
+6. Open app.js and paste the URL between the quotes:  memberUrl:''
+   (If you use the single file agragoti-website.html, search for memberUrl: there.)
+7. Upload the website again, then send one test join request.
+
+VERIFYING A MEMBER
+Check the payment, then change Status from "pending" to "verified".
+The member's open "checking" page shows the congratulations page within 30 seconds.
