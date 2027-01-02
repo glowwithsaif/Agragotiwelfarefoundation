@@ -6,7 +6,7 @@ const CONFIG={
   facebook:'https://www.facebook.com/Agragotiwelfarefoundation',whatsapp:'' // full links
 };
 // member requests go to their own sheet once memberUrl is filled in
-const urlFor=type=>/^(member|donation)/.test(type)&&CONFIG.memberUrl||CONFIG.saveUrl;
+const urlFor=type=>/^(member|donation|donor)/.test(type)&&CONFIG.memberUrl||CONFIG.saveUrl;
 const PAY={Bkash:{'Send Money':'01856-355363',Payment:'01717-420148',c:'#E2136E'},Nagad:{'Send Money':'01717-420148',c:'#ED1C24'},Rocket:{Agent:'01717-420148',c:'#8C3494'},Bank:{c:'#00664E'}};
 const BANKS=[['Dutch Bangla Bank Ltd','7017 5128 85 634'],['The City Bank','101 110 1234 567']];
 const GROUPS=['A+','A-','B+','B-','O+','O-','AB+','AB-'];
@@ -39,10 +39,23 @@ submitted:()=>{
   const time=`${String(h%12||12).padStart(2,'0')}:${m} ${h<12?'AM':'PM'}`;
   return `<div class="wrap page"><div class="done"><svg viewBox="0 0 90 90"><path fill="#04533F" d="M45 6C36 24 19 39 19 57a26 26 0 0052 0C71 39 54 24 45 6z"/><path stroke="#fff" stroke-width="7" d="M45 44v26M32 57h26"/>${sent?'<circle cx="70" cy="70" r="13" fill="#05AA79"/><path fill="none" stroke="#fff" stroke-width="3" d="M64 70l4 4 8-8"/>':''}</svg></div><div class="center"><h1 class="done-title">${sent?'Request Submitted!':'Call us to send your request'}</h1><small>${sent?'Our team will review your request and notify you soon.':'Online requests are not connected yet, so we have not received this.'}</small></div><div class="summary"><h4>Request Summary</h4><dl>${[['Patient Name',req.patient],['Blood Group',req.group],['Units Needed',req.units+(req.units>1?' Units':' Unit')],['Hospital',req.hospital],['Contact Number',req.mobile],['Date & Time',d+', '+time]].map(([a,b])=>`<dt>${a}</dt><dd>: ${esc(b)}</dd>`).join('')}</dl></div><div class="notice">${sent?'You’ll receive a confirmation call shortly.<br>If you need immediate help, please contact us.':'Please call or WhatsApp us now and share the details above.'}<i>!</i></div>${sosBox()}${btn('#home','Back To Home','navy full')}</div>`},
 request:()=>page('Request for Blood','Provide the details below',`<form data-type="blood-request" data-next="submitted" novalidate>${field('patient','Patient Name')}${select('group','Blood Group',GROUPS)}${select('units','Number of Units',[1,2,3,4,5])}${field('problem','Patient Problem')}${field('hospital','Hospital Name')}${field('mobile','Contact Mobile Number','tel')}<div class="row">${field('date','Donation Date','date')}${field('time','Donation Time','time')}</div><input type="hidden" name="donor" value="${esc(picked)}">${submit('Submit Request')}</form>`),
-donor:()=>`<div class="wrap page"><button type="button" data-back class="back">${BACK}</button>${switcher('donor')}<h1>Become a Blood Donor</h1><small>Your details help save lives</small><form data-type="donor" novalidate>${field('name','Full Name')}${field('mobile','Mobile Number','tel')}${areaFields()}${groupPicker()}${field('last','Last blood donation (leave empty if never)','date',true)}<label class="check"><input type="checkbox" required>I'm 18 or older and weigh at least 50 kg.</label>${submit('Register as Donor')}</form></div>`,
+donor:()=>`<div class="wrap page"><button type="button" data-back class="back">${BACK}</button>${switcher('donor')}<h1>Become a Blood Donor</h1><small>Your details help save lives</small><form data-type="donor" data-next="registered" novalidate>${field('name','Full Name')}${field('mobile','Mobile Number','tel')}${areaFields()}${groupPicker()}${field('last','Last blood donation (leave empty if never)','date',true)}<label class="check"><input type="checkbox" required>I'm 18 or older and weigh at least 50 kg.</label>${submit('Register as Donor')}</form></div>`,
 join:()=>page('Become an Agragoti Member','From anywhere in Bangladesh.',`<div class="m-hero">${icon(I.join)}<h4>Membership Contribution</h4><strong>৳100<span>or more / month</span></strong><p>Support our humanitarian work through a monthly contribution.</p></div><ol class="m-steps">${[['M3 6h18v12H3zM3 10h18','Manual Monthly Payment','This is not an automatic debit. You make the payment yourself every month.'],['M5 12h14M13 6l6 6-6 6','How To Pay','After you submit this form, you will see payment instructions on the next screen.'],[I.user,'Activation After Verification','Your membership is activated after we verify your payment and details.']].map(([i,t,p])=>`<li><span>${icon(i)}</span><div><b>${t}</b><p>${p}</p></div></li>`).join('')}</ol><form data-type="member" data-next="pay" novalidate><section class="panel"><h4>Your details</h4>${field('name','Full Name')}${field('mobile','Mobile Number','tel',false,'placeholder="01XXXXXXXXX"')}${areaFields()}</section><section class="panel"><h4>Additional Details <em>optional</em></h4>${field('dob','Date of Birth','date',true)}${select('job','Occupation',['Businessman','Service','Student','Other'],true)}${select('religion','Religion',['Islam','Hinduism','Buddhism','Christianity','Other'],true)}</section><section class="panel"><label class="check"><input type="checkbox" id="also">Also Register as a Blood Donor.</label><div id="extra" hidden>${groupPicker()}${field('last','Last blood donation','date',true)}<label class="check"><input type="checkbox" name="fit">I'm 18 or older and weigh at least 50 kg.</label></div></section>${submit('Continue to transfer first payment')}</form>`),
 pay:()=>page('Become an Agragoti Member','From anywhere in Bangladesh.',`<section class="panel amount"><h4>Monthly Contribution <em>BDT</em></h4><div class="groups">${[100,200,500,1000].map(a=>`<button type="button" class="btn ${a==500?'green':''}" data-amt="${a}">৳${a}</button>`).join('')}</div><label>Or type a custom amount<input id="amount" type="number" min="100" value="500"></label><small>A small monthly contribution helps us support people in need across the country.</small></section><h4 style="margin-top:24px">Select a payment method</h4>${payBlock()}`),
 donate:()=>page('Donate','No account needed. Send from your own app.',payBlock(true)),
+registered:()=>{
+  if(!donorReg)return views.donor();
+  const d=donorReg,info=[['Blood Group',d.group],['Full Name',d.name],['Mobile',d.mobile.replace(/^(\d{5})(\d{6})$/,'$1-$2')],['Address',`${d.upazila}, ${d.district}`],['Last Donation',d.last?new Date(d.last+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'Never']];
+  return `<div class="wrap page registered"><button type="button" data-back class="back">${BACK}</button>
+  <h1>Donor Registration Successful</h1><p class="lead">Thank you for registering as a donor.</p>
+  <div class="status ok"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 7"/></svg></div>
+  <dl class="donor-info">${info.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+  <section class="eligibility"><h4>Blood Donation Eligibility</h4><ul><li>Minimum body weight: <b>50 kg</b></li><li>You cannot donate blood again within the 90-day recovery period. You must wait at least <b>90 days</b> between whole-blood donations.</li></ul></section>
+  <h4 class="care">After Donation: <span>Take Care of Yourself ♥</span></h4>
+  <ul class="care-list"><li>Rest for at least 10–15 minutes after donating.</li><li>Drink plenty of water and fluids.</li><li>Eat a healthy meal or light snack.</li><li>Avoid heavy exercise and lifting for the rest of the day.</li><li>Keep the bandage on for at least 4–6 hours.</li><li>If you feel dizzy, sit or lie down until you feel better.</li></ul>
+  <p class="health"><b>Your health matters!</b> If bleeding continues or you experience persistent dizziness or other concerning symptoms, seek medical assistance.</p>
+  <div class="stack">${btn('#home','Back to Home','navy')}</div></div>`;
+},
 pending:()=>{
   if(!last)return views.donate();
   if(last.verified)return isMember()?views.welcome():views.receipt();
@@ -71,7 +84,7 @@ let member={};
 try{member=JSON.parse(localStorage.getItem('member'))||{}}catch{}
 // saved copy (no phone numbers) used only if the live sheet cannot be loaded
 const SNAPSHOT='AWF-D11|Jibon|B+|Available|||;AWF-D12|Rafi|B+|Available|01 Oct 2026|9|;AWF-D13|Ridoy|B+|Available|||;AWF-D14|Soyaeb|B+|Available|||;AWF-D15|Saiful Islam|O+|Available|||;AWF-D16|Kawsar|AB+|Available|||;AWF-D17|Shakibul Hasan|B-|Available|||;AWF-D18|Aminul|O+|Available|||;AWF-D19|Awlad|B+|Available|||;AWF-D20|Obaidul|A+|Available|||;AWF-D21|Sultan|O-|Available|||;AWF-D22|Saddam Hosen|A+|Available|||;AWF-D23|Noyon|B-|Available|||;AWF-D24|Abu Nayem Khan|O+|Available|||;AWF-D25|Sajib|O+|Available|||;AWF-D26|Rubel|O+|Available|||;AWF-D27|Taijul Islam|O-|Available|||;AWF-D28|Saidur Rahman|O+|Available|||;AWF-D29|Saiful|A+|Available|||;AWF-D30|Samiul Islam|A+|Available|||;AWF-D31|Arif|O+|Available|||;AWF-D32|Shakib|A+|Available|||;AWF-D33|Shahin|A+|Available|||;AWF-D34|Ratul Hasan|A-|Available|||;AWF-D35|Tanjil|A+|Available|21 August|2|;AWF-D36|Mustafiz|AB+|Available|||;AWF-D37|Fahim|O+|Available|||;AWF-D38|Siyam|O+|Available|||;AWF-D39|Johir|O+|Available|||;AWF-D40|Mamun|B+|Unavailable|3 Dec 2026|4|;AWF-D41|Shamim|O+|Available|||Keraniganj, Dhaka;AWF-D42|Nobin|B+|Unavailable|29 Dec 2026|3|;AWF-D43|Zihad Mamun|B+|Available|30 Sep 2026|1|;AWF-D44|Riyaz|B+|Available|28 Sep 2026|16|;AWF-D45|Mehedi Hasan|O+|Available|24 Sep 2026|4|;AWF-D46|Moon|B+|Available|22 Sep 2026||';
-let bank=0,method='Bkash',kind='Send Money',last=null,picked='',donors,slides=PROJECTS,at=0;
+let donorReg=null,bank=0,method='Bkash',kind='Send Money',last=null,picked='',donors,slides=PROJECTS,at=0;
 const areaFields=()=>select('district','Select District',Object.keys(GEO))+select('upazila','Select Upazila',[]);
 // project slider
 function showSlide(){
@@ -166,7 +179,7 @@ const HOME='Narayanganj Sadar, Narayanganj';
 function render(){
   const r=location.hash.slice(1)||'home',v=views[r]?r:'home';
   $('#app').innerHTML=views[v]();$('#menu').hidden=true;$('#burger').setAttribute('aria-expanded',false);
-  const tab={request:'blood',donor:'blood',pay:'join',pending:isMember()?'join':'donate',welcome:'join',receipt:'donate',project:'home',submitted:'blood'}[v]||v;
+  const tab={request:'blood',donor:'blood',pay:'join',pending:isMember()?'join':'donate',welcome:'join',receipt:'donate',project:'home',submitted:'blood',registered:'blood'}[v]||v;
   for(const id of ['#top','#bottom'])$(id).innerHTML=NAV.map(([h,t])=>`<a href="#${h}" class="${h==tab?'on':''} ${h}">${icon(I[h])&&(id=='#bottom'?icon(I[h]):'')}${t}</a>`).join('');
   if(v=='request'&&picked)$('[name=group]').value=find.group;
   if(v=='home'){slides=PROJECTS;at=0}
@@ -215,18 +228,7 @@ function whatsappMessage(d){
       `Patient Problem: ${d.problem}`,`Hospital Name: ${d.hospital}`,`Contact Mobile: ${d.mobile}`,
       `Donation Date: ${dmy(d.date)}`,`Donation Time: ${ampm(d.time)}`,
       d.donor?`Requested Donor: ${d.donor}`:null,
-      '',`Reference: ${d.ref}`,'','Please review this blood request.'],
-    donation:()=>['💚 NEW DONATION','',
-      `Donor: ${d.name||'Not given'}`,`WhatsApp: ${d.mobile}`,`Amount: ${d.amount} BDT`,
-      `Method: ${d.method}`,`Paid To: ${d.to}`,
-      d.has=='yes'?`Transaction / Reference ID: ${d.txn}`:d.holder?`Account Holder: ${d.holder} (last 4: ${d.digits})`:`Sent From: ${d.from}`,
-      '',`Reference: ${d.ref}`,'','Please match my donation and send the receipt.'],
-    donor:()=>['🙋 NEW BLOOD DONOR REGISTRATION','',
-      `Full Name: ${d.name}`,`Blood Group: ${d.group}`,`Mobile Number: ${d.mobile}`,
-      `District: ${d.district}`,`Upazila: ${d.upazila}`,
-      `Last Blood Donation: ${dmy(d.last)||'Never'}`,
-      'Age 18+ and weight 50 kg+: Yes',
-      '',`Reference: ${d.ref}`,'','Please add me to your donor list.']
+      '',`Reference: ${d.ref}`,'','Please review this blood request.']
   }[d.type];
   return lines?lines().filter(x=>x!==null).join('\n'):'';
 }
@@ -291,6 +293,7 @@ addEventListener('submit',async e=>{
 
   if(f.dataset.next=='pending'){last=data;keep()}
   if(data.type=='blood-request')req=data;
+  if(data.type=='donor')donorReg=data;
 
   if(f.dataset.next){
     location.hash=f.dataset.next;

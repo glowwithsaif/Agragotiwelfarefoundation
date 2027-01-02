@@ -1,4 +1,4 @@
-// New member requests and donations -> Google Sheet. Setup steps are in MEMBER-SHEET-SETUP.txt
+// New members, donations and blood donors -> Google Sheet. Setup steps are in MEMBER-SHEET-SETUP.txt
 const TAB = 'Members';
 const COLS = ['Submitted', 'Reference', 'Status', 'Name', 'Mobile', 'District', 'Upazila',
   'Date of Birth', 'Occupation', 'Religion', 'Blood Group', 'Last Donation',
@@ -8,12 +8,16 @@ const DTAB = 'Donations';
 const DCOLS = ['Submitted', 'Reference', 'Status', 'Name', 'WhatsApp', 'Amount', 'Method',
   'Sent From', 'Transaction ID', 'Account Holder', 'Last 4', 'Paid To', 'Send on WhatsApp'];
 
+const BTAB = 'Donors';
+const BCOLS = ['Submitted', 'Reference', 'Status', 'Name', 'Mobile', 'Blood Group', 'District', 'Upazila', 'Last Donation'];
+
 const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 // keep text as text: protects leading zeros and blocks formulas typed into the form
 const text = v => (v === undefined || v === null || v === '') ? '' : "'" + String(v).slice(0, 200);
 
-// Run this once from the editor. It creates both tabs, headings and Status dropdowns.
+// Run this once from the editor. It creates all tabs, headings and Status dropdowns.
 function setup() {
+  setupTab(BTAB, BCOLS, ['new', 'added to list', 'rejected']);
   setupTab(DTAB, DCOLS, ['pending', 'matched', 'unmatched']);
   return setupTab(TAB, COLS, ['awaiting payment', 'pending', 'verified', 'rejected']);
 }
@@ -32,6 +36,7 @@ function setupTab(name, cols, states) {
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
   if (d.type === 'donation') return saveDonation(d);
+  if (d.type === 'donor') return saveDonor(d);
   if (d.type !== 'member' && d.type !== 'membership-payment') return out({ ok: false });
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -81,6 +86,22 @@ function saveDonation(d) {
       text(d.from), text(d.txn), text(d.holder), text(d.digits), text(d.to), '']]);
     MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'New donation to match',
       'Amount: ' + d.amount + '\nMethod: ' + d.method + '\nReference: ' + d.ref);
+    return out({ ok: true });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function saveDonor(d) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const book = SpreadsheetApp.getActiveSpreadsheet();
+    if (!book.getSheetByName(BTAB)) setup();
+    const s = book.getSheetByName(BTAB);
+    s.getRange(s.getDataRange().getValues().length + 1, 1, 1, BCOLS.length).setValues([[
+      new Date(), text(d.ref), 'new', text(d.name), text(d.mobile), text(d.group),
+      text(d.district), text(d.upazila), text(d.last)]]);
     return out({ ok: true });
   } finally {
     lock.releaseLock();

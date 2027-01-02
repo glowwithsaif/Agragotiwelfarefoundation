@@ -97,3 +97,18 @@ input.bad,select.bad,.panel input.bad,.panel select.bad{border-color:var(--r);ba
 .confetti i:nth-child(3n){background:var(--r)}.confetti i:nth-child(3n+1){background:var(--amber)}
 @keyframes confetti{10%{opacity:1}to{top:70%;opacity:0;rotate:540deg}}
 @media print{.confetti{display:none}.welcome .card{display:none}}
+
+/* ---- Donor registration success ---- */
+.registered h1{margin-top:20px}.registered .lead{margin-top:6px;color:var(--muted);font-size:var(--base)}
+.registered .status{margin:24px auto;width:112px;height:112px;background:var(--g);box-shadow:0 0 0 10px var(--mint),0 14px 30px #00664E40;animation:pop .6s var(--ease)}
+.registered .status svg{width:58px;height:58px;stroke:#fff;stroke-width:3}
+.donor-info,.eligibility{border-radius:18px;padding:18px 20px}
+.donor-info{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.donor-info div{display:grid;grid-template-columns:118px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--soft)}.donor-info div:last-child{border:0}
+.donor-info dt{color:var(--muted)}.donor-info dd{font-weight:600;overflow-wrap:anywhere}
+.eligibility{margin-top:16px;background:var(--rose);border-left:4px solid var(--r)}.eligibility h4{color:var(--r)}
+.registered ul{margin:8px 0 0 20px}.registered li{padding:3px 0}
+.registered .care{margin-top:24px}.care span{color:var(--g);display:inline-block}.care-list li::marker{color:var(--g)}
+.health{margin-top:16px}.health b{color:var(--g)}
+.registered>.stack{margin-top:24px}.registered>.stack .btn{width:100%}
+.registered .lead{padding:0;margin-inline:0;text-align:left}
