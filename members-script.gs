@@ -130,7 +130,27 @@ function onEdit(e) {
 }
 
 // The website asks only for the status of one reference
+// Public donor list from the "blood list" tab. Only these columns leave the sheet:
+// phone numbers and any other columns are never sent to the website.
+const PUBLIC_COLS = /^(sl|id)$|name|নাম|group|গ্রুপ|english|area|address|location|ঠিকানা|লোকেশন|count|times|donations|কতবার|availab|status|last/i;
+const PRIVATE_COLS = /phone|mobile|contact|number|মোবাইল|ফোন/i;
+
+function donorList() {
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheets()
+    .find(x => x.getName().toLowerCase().replace(/[\s_-]/g, '') === 'bloodlist');
+  if (!s) return out({ error: 'No "blood list" tab' });
+  const all = s.getDataRange().getDisplayValues();
+  const head = all.findIndex(r => r.some(h => /group|গ্রুপ/i.test(h)) && r.some(h => /name|নাম/i.test(h)));
+  if (head < 0) return out({ error: 'No Name / Blood Group headings' });
+  const keep = all[head].map((h, i) => i).filter(i => {
+    const h = all[head][i].trim();
+    return PUBLIC_COLS.test(h) && !PRIVATE_COLS.test(h);
+  });
+  return out({ rows: all.slice(head).map(r => keep.map(i => r[i])) });
+}
+
 function doGet(e) {
+  if (e.parameter.list === 'donors') return donorList();
   const book = SpreadsheetApp.getActiveSpreadsheet();
   const row = e.parameter.ref && [TAB, DTAB]
     .map(n => book.getSheetByName(n))

@@ -32,7 +32,7 @@ const seen=new IntersectionObserver(list=>list.forEach(x=>{
   const n=el.querySelector(':scope>b');if(n&&el.closest('.stats,.stories'))count(n);
   setTimeout(()=>{el.classList.remove('rv','in');el.style.removeProperty('--d')},1100); // hand back to hover effects
 }),{threshold:.1});
-const TARGETS='h2,.lines p,.stats>div,.stories article,section.split>div,#impact>p,.donor,.m-steps li,.panel,footer>*';
+const TARGETS='h2,.need,.ongoing article,.stats>div,.stories article,section.split>div,#impact>p,.donor,.m-steps li,.panel,footer>*';
 function reveal(root){
   if(calm||app.dataset.still)return;
   root.querySelectorAll(TARGETS).forEach(el=>{

@@ -1,7 +1,8 @@
-UPDATE THE GOOGLE SCRIPT (do this BEFORE uploading the new website)
+BLOOD LIST UPDATE (script first, then the website)
 
-1. Open your "Agragoti Members" sheet > Extensions > Apps Script.
-2. Delete the old code, paste everything from the new members-script.gs, Save.
-3. Choose "setup" and click Run. A "Donors" tab appears.
-4. Deploy > Manage deployments > pencil icon > Version: New version > Deploy.
-5. Upload app.js and theme.css to GitHub.
+1. In the "blood list" tab, row 1 headings:
+   SL | Name | Blood Group | Area | Donation Count | Status | Last Donation
+2. Extensions > Apps Script: replace all code with the new members-script.gs, Save.
+3. Deploy > Manage deployments > pencil icon > Version: New version > Deploy.
+4. Open your /exec link with ?list=donors added. You should see your donors.
+5. Upload app.js to GitHub.
